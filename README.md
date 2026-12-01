@@ -2,6 +2,8 @@
 
 OpenCOMAL is a nostalgia project for people who grew up with microcomputers, but it is also a fun way for kids (and everyone else) to learn about programming. You can learn structured programming, debugging, etc.
 
+**This repository is a macOS / Apple Silicon (arm64) port of [oz1ktx/OpenCOMAL](https://github.com/oz1ktx/OpenCOMAL).** All credit for OpenCOMAL itself goes to its original authors and maintainers; the changes here only add macOS build support (see [Building on macOS](#building-on-macos-apple-silicon)).
+
 This project is a fork of OpenCOMAL from Darren Bane https://github.com/poldy/OpenCOMAL which was forked from Christian Pietsch https://github.com/pietsch/OpenCOMAL
 
 
