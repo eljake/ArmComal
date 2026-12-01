@@ -289,7 +289,7 @@ PUBLIC int lex_intnum()
 
 PUBLIC int lex_id(int sym)
 {
-	register int i;
+	int i;
 
 	strupr(yytext);
 

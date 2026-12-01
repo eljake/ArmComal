@@ -3,6 +3,13 @@ project(OpenCOMAL LANGUAGES CXX)
 
 include(GNUInstallDirs)
 
+# Set the language standard globally; some modules (e.g. libcomal-parser) don't set it
+# themselves, and compilers whose default is older than C++17 (Apple Clang) fail.
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+option(COMAL_BUILD_IDE "Build the Qt6 IDE (needs QScintilla and qtermwidget6)" ON)
+
 enable_testing()
 
 # Third-party CPU emulation dependencies used by the IDE Z80 backend.
@@ -29,7 +36,9 @@ add_subdirectory(libcomal-graphics)
 add_subdirectory(libcomal-sound)
 
 add_subdirectory(comal-lsp)
-add_subdirectory(comal-ide)
+if(COMAL_BUILD_IDE)
+  add_subdirectory(comal-ide)
+endif()
 
 # ── Integration test: run all COMAL test programs ────────────────────
 add_test(
@@ -53,9 +62,11 @@ install(TARGETS comal-run
 install(TARGETS comal-lsp
   RUNTIME DESTINATION bin
 )
+if(COMAL_BUILD_IDE)
 install(TARGETS comal-ide
   RUNTIME DESTINATION bin
 )
+endif()
 install(TARGETS comal-parse-cli comal-ast-demo
   RUNTIME DESTINATION bin
 )
