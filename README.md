@@ -69,3 +69,56 @@ The Z80 assembly and CP/M-compatible runtime work currently depends on these ven
 - `z00m128/sjasmplus`
 
 OpenCOMAL builds them from source as git submodules and keeps them behind the project backend/adapter layer.
+
+### Building on macOS (Apple Silicon)
+
+OpenCOMAL builds natively on arm64 macOS with Apple Clang and Homebrew.
+
+```shell
+# 1. Dependencies (bison/flex are needed because macOS ships Bison 2.3)
+brew install cmake bison flex qt@6 qscintilla2 nlohmann-json fluidsynth readline
+
+# 2. Submodules
+git submodule update --init --recursive
+
+# 3. Environment: Homebrew's bison/flex/readline are keg-only
+export PATH=/opt/homebrew/opt/bison/bin:/opt/homebrew/opt/flex/bin:$PATH
+export PKG_CONFIG_PATH=/opt/homebrew/lib/pkgconfig:/opt/homebrew/opt/readline/lib/pkgconfig
+```
+
+**Interpreter, LSP and tests only (no IDE)**
+
+```shell
+cmake -S . -B build -DCOMAL_BUILD_IDE=OFF -DCMAKE_PREFIX_PATH="$(brew --prefix qt@6)"
+cmake --build build -j8
+ctest --test-dir build
+```
+
+**Full build with the Qt IDE**
+
+The IDE needs `qtermwidget6`, which Homebrew does not provide. Build it from source into a local prefix (adjust `PREFIX` as you like; the IDE links to the installed `.dylib`, so keep this folder):
+
+```shell
+PREFIX=$HOME/opencomal-deps
+QT=$(brew --prefix qt@6)
+git clone --depth 1 https://github.com/lxqt/lxqt-build-tools.git
+git clone --depth 1 https://github.com/lxqt/qtermwidget.git
+
+cmake -S lxqt-build-tools -B lxqt-build-tools/build -DCMAKE_INSTALL_PREFIX=$PREFIX -DCMAKE_PREFIX_PATH=$QT
+cmake --build lxqt-build-tools/build -j8 && cmake --install lxqt-build-tools/build
+
+cmake -S qtermwidget -B qtermwidget/build -DCMAKE_INSTALL_PREFIX=$PREFIX \
+      -DCMAKE_PREFIX_PATH="$QT;$PREFIX" -DBUILD_EXAMPLE=OFF
+cmake --build qtermwidget/build -j8 && cmake --install qtermwidget/build
+
+# Then, from the OpenCOMAL checkout:
+cmake -S . -B build -DCOMAL_BUILD_IDE=ON \
+      -DCMAKE_PREFIX_PATH="$QT;$(brew --prefix qscintilla2);$PREFIX"
+cmake --build build -j8
+./build/comal-ide/comal-ide
+```
+
+Notes:
+
+- If you have MacPorts or another `pkg-config` earlier on your `PATH`, keep the `PKG_CONFIG_PATH` above so FluidSynth (and its `readline` dependency) is found.
+- macOS packaging (`.app` bundle / `macdeployqt`) is not set up yet; the CPack configuration only produces DEB and RPM packages.
