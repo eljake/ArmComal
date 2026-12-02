@@ -65,6 +65,14 @@ for lib in "$APP"/Contents/Frameworks/*.dylib; do
     fi
 done
 
+# Drop leftover rpath entries that point into the build machine's Homebrew/home
+# directories, so the app never picks up libraries other than the bundled ones.
+while IFS= read -r -d '' f; do
+    otool -l "$f" 2>/dev/null | awk '/cmd LC_RPATH/{r=1} r&&/ path /{print $2; r=0}' \
+        | grep -E '^/(opt/homebrew|usr/local|Users)/' \
+        | while IFS= read -r rp; do install_name_tool -delete_rpath "$rp" "$f" 2>/dev/null || true; done || true
+done < <(find "$APP" -type f \( -perm -u+x -o -name '*.dylib' \) -print0)
+
 # The bundle can only run on the newest OS required by any bundled Mach-O file
 # (Homebrew bottles target the OS they were built on), so record that honestly.
 MINOS=$(find "$APP" -type f \( -perm -u+x -o -name '*.dylib' \) -print0 \
