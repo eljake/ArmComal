@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- macOS-style app icon (1024x1024 canvas, ~10% margin). Same blue "C" motif as ../icons/comal-ide.svg. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a93ff"/>
+      <stop offset="1" stop-color="#1f66e5"/>
+    </linearGradient>
+  </defs>
+  <rect x="100" y="100" width="824" height="824" rx="185" fill="url(#bg)"/>
+  <text x="512" y="705" font-family="Helvetica Neue, Helvetica, Arial, sans-serif" font-weight="700"
+        font-size="520" fill="#ffffff" text-anchor="middle">C</text>
+</svg>

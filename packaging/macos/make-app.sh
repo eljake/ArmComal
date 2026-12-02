@@ -32,6 +32,7 @@ cp "$SF2_SRC/COPYRIGHT.txt"             "$APP/Contents/Resources/soundfonts/Vint
 cp "$SRC"/examples/*.lst                "$APP/Contents/Resources/examples/"
 cp "$SRC/docs/comal-keyword-docs.tsv"   "$APP/Contents/Resources/"
 cp "$SRC/legacy/doc/LICENSE"            "$APP/Contents/Resources/LICENSE-GPL.txt"
+cp "$SRC/packaging/macos/OpenCOMAL.icns" "$APP/Contents/Resources/"   # regenerate from icon.svg with iconutil
 
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -41,6 +42,7 @@ cat > "$APP/Contents/Info.plist" <<PLIST
   <key>CFBundleDisplayName</key><string>OpenCOMAL</string>
   <key>CFBundleIdentifier</key><string>org.opencomal.ide</string>
   <key>CFBundleExecutable</key><string>comal-ide</string>
+  <key>CFBundleIconFile</key><string>OpenCOMAL</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleShortVersionString</key><string>${VERSION}</string>
   <key>CFBundleVersion</key><string>${VERSION}</string>
