@@ -33,3 +33,4 @@ Thumbs.db
 *.gz
 *.tar
 *.zip
+build-release/

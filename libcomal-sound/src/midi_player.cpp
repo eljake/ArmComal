@@ -15,6 +15,9 @@
 #include <vector>
 #include <string>
 #include <unistd.h>
+#ifdef __APPLE__
+#include <mach-o/dyld.h>
+#endif
 #include <cstring>
 
 namespace comal::sound {
@@ -133,7 +136,29 @@ public:
             }
         } else {
             // common locations (best-effort)
+#ifdef __APPLE__
+            // Soundfont bundled inside OpenCOMAL.app (Contents/Resources/soundfonts).
+            std::string bundledSf;
+            {
+                char exePath[4096];
+                uint32_t exeSize = sizeof(exePath);
+                if (_NSGetExecutablePath(exePath, &exeSize) == 0) {
+                    std::string dir(exePath);
+                    const auto slash = dir.rfind('/');
+                    if (slash != std::string::npos) {
+                        bundledSf = dir.substr(0, slash) +
+                                    "/../Resources/soundfonts/VintageDreamsWaves-v2.sf2";
+                    }
+                }
+            }
+#endif
             const char* candidates[] = {
+#ifdef __APPLE__
+                bundledSf.empty() ? nullptr : bundledSf.c_str(),
+                // Homebrew FluidSynth ships a small test soundfont.
+                "/opt/homebrew/share/fluid-synth/sf2/VintageDreamsWaves-v2.sf2",
+                "/usr/local/share/fluid-synth/sf2/VintageDreamsWaves-v2.sf2",
+#endif
                 // Common Debian/Ubuntu paths
                 "/usr/share/sounds/sf2/FluidR3_GM.sf2",
                 "/usr/share/sounds/sf2/GeneralUser_GS.sf2",
@@ -148,7 +173,8 @@ public:
                 // Fallback null terminator
                 nullptr
             };
-            for (const char** p = candidates; *p; ++p) {
+            for (const char** p = candidates; *p || p == candidates; ++p) {
+                if (!*p) continue;
                 if (access(*p, F_OK) == 0) {
                     int r = fluid_synth_sfload(synth, *p, 1);
                     if (r >= 0) {
